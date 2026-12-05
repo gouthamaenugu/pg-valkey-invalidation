@@ -1,0 +1,13 @@
+name = "PgValkeyInvalidation"
+version = "0.1.0"
+defaultTargets = ["PgValkeyInvalidation", "pg_valkey_replay_lean"]
+moreLeanArgs = ["-DwarningAsError=true"]
+moreLeancArgs = ["-Os"]
+
+[[lean_lib]]
+name = "PgValkeyInvalidation"
+globs = ["PgValkeyInvalidation.*"]
+
+[[lean_exe]]
+name = "pg_valkey_replay_lean"
+root = "Main"
