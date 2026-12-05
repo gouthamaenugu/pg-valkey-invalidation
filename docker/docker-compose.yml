@@ -1,0 +1,36 @@
+services:
+  postgres:
+    image: postgres:18
+    pull_policy: never
+    environment:
+      POSTGRES_PASSWORD: postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+  redis:
+    image: redis:6.2-alpine
+    pull_policy: never
+    command: ["redis-server", "--maxmemory-policy", "noeviction", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+  runner:
+    image: fov-patroni:18-4.1.5
+    pull_policy: never
+    working_dir: /work
+    volumes:
+      - ..:/work:ro
+    environment:
+      PG_DSN: postgresql://postgres:postgres@postgres/postgres
+      REDIS_HOST: redis
+      PYTHONDONTWRITEBYTECODE: "1"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    entrypoint: ["/opt/patroni/bin/python", "-m", "pg_valkey_invalidation.race_runner"]
