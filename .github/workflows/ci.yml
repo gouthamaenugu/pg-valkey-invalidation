@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - '5432:5432'
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 2s
+          --health-timeout 2s
+          --health-retries 30
+      redis:
+        image: redis:6.2-alpine
+        ports:
+          - '6379:6379'
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 2s
+          --health-timeout 2s
+          --health-retries 30
+    env:
+      PG_DSN: postgresql://postgres:postgres@127.0.0.1:5432/postgres
+      REDIS_HOST: 127.0.0.1
+      REDIS_PORT: '6379'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install elan
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build and check Lean proofs
+        working-directory: formal
+        run: |
+          lake build
+          lake env lean -DwarningAsError=true PgValkeyInvalidation/AxiomCheck.lean
+      - name: Offline unit tests
+        run: python3 -B -m unittest discover -s tests -v
+      - name: Install PostgreSQL driver
+        run: pip install --no-cache-dir "psycopg[binary]>=3.2,<4"
+      - name: Configure disposable Redis
+        run: |
+          docker exec "${{ job.services.redis.id }}" redis-cli CONFIG SET maxmemory-policy noeviction
+          docker exec "${{ job.services.redis.id }}" redis-cli CONFIG SET save ""
+          docker exec "${{ job.services.redis.id }}" redis-cli CONFIG SET appendonly no
+      - name: Run live race scenarios
+        run: python3 -B -m pg_valkey_invalidation.race_runner
+      - name: Replay traces against Lean and live services
+        run: |
+          for trace in traces/action_trace.json formal/samples/inherited_v2_promotion.json formal/samples/wipe_floor_loss_late_fill.json; do
+            python3 -B -m pg_valkey_invalidation.joint_replay "$trace" --lean formal/.lake/build/bin/pg_valkey_replay_lean
+          done
+      - name: Verify sabotage is detected
+        shell: bash
+        run: |
+          set +e
+          output=$(python3 -B -m pg_valkey_invalidation.joint_replay traces/action_trace.json --lean formal/.lake/build/bin/pg_valkey_replay_lean --sabotage 2>&1)
+          status=$?
+          set -e
+          echo "$output"
+          if [ "$status" -ne 1 ]; then
+            echo "Expected exit code 1 from sabotaged replay, got $status" >&2
+            exit 1
+          fi
+          if ! grep -Fq "PARITY FAIL: step 0 field decision: lean='SABOTAGED' live='WROTE'" <<<"$output"; then
+            echo "Sabotage check failed for an unexpected reason" >&2
+            exit 1
+          fi
