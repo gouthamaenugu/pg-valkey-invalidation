@@ -1,5 +1,10 @@
 # PostgreSQL and Redis cache invalidation
 
+[![CI](https://github.com/gouthamaenugu/pg-valkey-invalidation/actions/workflows/ci.yml/badge.svg)](https://github.com/gouthamaenugu/pg-valkey-invalidation/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![Lean 4.35.0](https://img.shields.io/badge/Lean-4.35.0_(Pure_Core)-purple.svg)](formal/lean-toolchain)
+[![Python 3.12](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](pyproject.toml)
+
 This experiment combines a version-floor cache protocol, a PostgreSQL epoch authority, live race scenarios, and a Lean 4 model with joint trace replay. The live runner is destructive: it executes `FLUSHALL` and truncates its PostgreSQL tables. Use only disposable services.
 
 ## Protocol Overview
@@ -78,3 +83,13 @@ See [`traces/README.md`](traces/README.md) for the ActionTrace/v1 interface. `jo
 The Compose Redis image is `redis:6.2-alpine` (Redis 6.2.24 with Valkey-compatible RESP2/Lua 5.1 semantics), not a Valkey server. The coordinator must hold an exclusive cross-system transition lock and stop writes and invalidation dispatch throughout fencing, the authority bump, database-cut collection, and reopening. PostgreSQL's epoch reservation must commit before Redis becomes `READY`; failure must leave the cache closed. Redis alone cannot authenticate a claimed PostgreSQL epoch.
 
 The tracking-set guard detects a missing floor only while its `cache:tracked` membership survives; loss of the tracking set itself is outside its detection scope. After a complete metadata wipe, recovery requires a new durable authority token and unique generation and must seed the complete surviving cut. The experiment does not establish safety under arbitrary simultaneous metadata corruption, authority rollback, uncoordinated writers, or missed invalidations. The delayed-invalidation scenario demonstrates a stale window before delivery.
+
+## Related Verified Systems
+
+- [`pg-failover-verify`](https://github.com/gouthamaenugu/pg-failover-verify) — Lean 4 verified PG18/Kafka failover CDC reconciler
+- [`pg-mcp-governance-guard`](https://github.com/gouthamaenugu/pg-mcp-governance-guard) — Lean 4 verified PostgreSQL 18 SQL capability & governance guard MCP server
+- [`geode-diagnostics-mcp`](https://github.com/gouthamaenugu/geode-diagnostics-mcp) — Lean 4 verified partial-member coverage honesty & read-only Apache Geode diagnostics MCP server
+
+## License
+
+Licensed under the [Apache License, Version 2.0](LICENSE).

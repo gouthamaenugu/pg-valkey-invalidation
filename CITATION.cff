@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this software or its Lean 4 formal proofs, please cite it as below."
+type: software
+title: "pg-valkey-invalidation: Pure Lean 4 Verified Fenced Version-Floor Cache Invalidation Protocol"
+authors:
+  - family-names: "Aenugu"
+    given-names: "Goutham Reddy"
+repository-code: "https://github.com/gouthamaenugu/pg-valkey-invalidation"
+url: "https://github.com/gouthamaenugu/pg-valkey-invalidation"
+license: Apache-2.0
+version: "0.1.0"
+date-released: "2026-12-05"
+abstract: "Pure core Lean 4 (v4.35.0) verified fenced version-floor cache invalidation protocol, PostgreSQL 18 epoch authority, and live Redis/Valkey race reproducer."
