@@ -1,12 +1,29 @@
 [build-system]
-requires = ["setuptools"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "pg-valkey-invalidation"
 version = "0.1.0"
+description = "Pure Lean 4 verified fenced version-floor cache invalidation protocol and PG18/Redis race reproducer"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
+keywords = [
+  "postgresql",
+  "valkey",
+  "redis",
+  "cache-invalidation",
+  "formal-verification",
+  "lean4",
+]
 dependencies = ["psycopg==3.3.9"]
+
+[project.urls]
+Homepage = "https://github.com/gouthamaenugu/pg-valkey-invalidation"
+Repository = "https://github.com/gouthamaenugu/pg-valkey-invalidation"
+Issues = "https://github.com/gouthamaenugu/pg-valkey-invalidation/issues"
 
 [tool.setuptools]
 packages = ["pg_valkey_invalidation"]
