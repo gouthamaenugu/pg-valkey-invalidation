@@ -1,6 +1,7 @@
 # PostgreSQL and Redis cache invalidation
 
 [![CI](https://github.com/gouthamaenugu/pg-valkey-invalidation/actions/workflows/ci.yml/badge.svg)](https://github.com/gouthamaenugu/pg-valkey-invalidation/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/pg-valkey-invalidation.svg)](https://pypi.org/project/pg-valkey-invalidation/)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Lean 4.35.0](https://img.shields.io/badge/Lean-4.35.0_(Pure_Core)-purple.svg)](formal/lean-toolchain)
 [![Python 3.12](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](pyproject.toml)
