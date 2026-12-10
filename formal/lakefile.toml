@@ -1,5 +1,5 @@
 name = "PgValkeyInvalidation"
-version = "0.1.0"
+version = "0.1.1"
 defaultTargets = ["PgValkeyInvalidation", "pg_valkey_replay_lean"]
 moreLeanArgs = ["-DwarningAsError=true"]
 moreLeancArgs = ["-Os"]

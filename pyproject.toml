@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pg-valkey-invalidation"
-version = "0.1.0"
+version = "0.1.1"
 description = "Pure Lean 4 verified fenced version-floor cache invalidation protocol and PG18/Redis race reproducer"
 readme = "README.md"
 license = "Apache-2.0"
