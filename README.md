@@ -5,6 +5,7 @@
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Lean 4.35.0](https://img.shields.io/badge/Lean-4.35.0_(Pure_Core)-purple.svg)](formal/lean-toolchain)
 [![Python 3.12](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](pyproject.toml)
+[![DOI](https://zenodo.org/badge/github/1485292164.svg)](https://doi.org/10.5281/zenodo.25037117)
 
 This experiment combines a version-floor cache protocol, a PostgreSQL epoch authority, live race scenarios, and a Lean 4 model with joint trace replay. The live runner is destructive: it executes `FLUSHALL` and truncates its PostgreSQL tables. Use only disposable services.
 
